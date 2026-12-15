@@ -32,6 +32,13 @@ function App({ user, logout, isAdmin }) {
 
   useEffect(() => {
     checkAuth();
+    // Re-check when user returns to the app after OAuth redirect
+    window.addEventListener('focus', checkAuth);
+    // Clean up URL if redirected back from OAuth
+    if (window.location.search.includes('auth=success')) {
+      window.history.replaceState({}, '', window.location.pathname);
+    }
+    return () => window.removeEventListener('focus', checkAuth);
   }, []);
 
   useEffect(() => {

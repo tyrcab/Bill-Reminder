@@ -617,7 +617,16 @@ function parseMatchedDate(match) {
   // Handle missing year (assume current year or next year)
   if (!year || year === '') {
     const now = new Date();
-    year = String(now.getFullYear());
+    // Construct the date with current year first
+    const currentYear = now.getFullYear();
+    const testDate = new Date(`${currentYear}-${month}-${day}T00:00:00`);
+    // If the date is more than 7 days in the past, assume next year
+    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    if (testDate < sevenDaysAgo) {
+      year = String(currentYear + 1);
+    } else {
+      year = String(currentYear);
+    }
   }
 
   // Handle 2-digit year

@@ -7,12 +7,23 @@ function GmailStatus() {
   const [status, setStatus] = useState({ authenticated: false, email: null });
   const [loading, setLoading] = useState(true);
 
+  async function checkStatus() {
+    try {
+      const res = await fetch(`${BACKEND}/auth/status`);
+      const data = await res.json();
+      setStatus(data);
+    } catch {
+      setStatus({ authenticated: false, email: null });
+    } finally {
+      setLoading(false);
+    }
+  }
+
   useEffect(() => {
-    fetch(`${BACKEND}/auth/status`, { credentials: 'include' })
-      .then(r => r.json())
-      .then(data => setStatus(data))
-      .catch(() => {})
-      .finally(() => setLoading(false));
+    checkStatus();
+    // Re-check when user returns to the tab (after OAuth redirect)
+    window.addEventListener('focus', checkStatus);
+    return () => window.removeEventListener('focus', checkStatus);
   }, []);
 
   if (loading) return <p className="settings-desc">Checking connection...</p>;
