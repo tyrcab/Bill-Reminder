@@ -8,7 +8,7 @@ function GmailStatus() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetch(`${BACKEND}/auth/status`)
+    fetch(`${BACKEND}/auth/status`, { credentials: 'include' })
       .then(r => r.json())
       .then(data => setStatus(data))
       .catch(() => {})

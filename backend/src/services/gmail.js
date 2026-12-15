@@ -88,15 +88,19 @@ async function handleAuthCallback(code) {
   );
   const { tokens } = await oauth2Client.getToken(code);
   cachedToken = tokens;
-  await saveToken(tokens);
+  const saved = await saveToken(tokens);
+  console.log('[Auth] Token saved to Firestore, refresh_token present:', !!tokens.refresh_token);
   return tokens;
 }
 
 async function isAuthenticated() {
   if (!cachedToken) {
     cachedToken = await getStoredToken();
+    console.log('[Auth] Loaded token from Firestore:', !!cachedToken);
   }
-  return !!(cachedToken && (cachedToken.access_token || cachedToken.refresh_token));
+  const authed = !!(cachedToken && (cachedToken.access_token || cachedToken.refresh_token));
+  console.log('[Auth] isAuthenticated:', authed);
+  return authed;
 }
 
 /**

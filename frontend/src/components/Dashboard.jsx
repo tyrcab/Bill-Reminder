@@ -225,7 +225,12 @@ function Dashboard({ bills }) {
       {/* Upcoming Bills This Week */}
       {upcomingBills.length > 0 && (
         <div className="chart-card upcoming-card">
-          <h3>📌 Due This Week</h3>
+          <div className="upcoming-header">
+            <h3>📌 Due This Week</h3>
+            <span className="upcoming-total">
+              AUD ${upcomingBills.reduce((sum, b) => sum + (b.amount || 0), 0).toFixed(2)}
+            </span>
+          </div>
           <div className="upcoming-list">
             {upcomingBills.map(bill => (
               <div key={bill.id} className="upcoming-item">
