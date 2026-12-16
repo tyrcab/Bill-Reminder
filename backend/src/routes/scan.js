@@ -26,11 +26,14 @@ function isIgnored(description, patterns) {
   const desc = description.toLowerCase().replace(/\d+/g, '').trim();
   return patterns.some(pattern => {
     if (!pattern) return false;
-    // Check if the patterns share significant words
-    const patternWords = pattern.split(/\s+/).filter(w => w.length > 2);
-    const descWords = desc.split(/\s+/).filter(w => w.length > 2);
-    const matchCount = patternWords.filter(pw => descWords.some(dw => dw.includes(pw) || pw.includes(dw))).length;
-    return matchCount >= Math.min(2, patternWords.length);
+    // Require the description to match at least 50% of the pattern's significant words
+    // AND at least 3 words must match (prevents short descriptions matching long patterns)
+    const patternWords = pattern.split(/\s+/).filter(w => w.length > 3);
+    const descWords = desc.split(/\s+/).filter(w => w.length > 3);
+    if (patternWords.length === 0) return false;
+    const matchCount = patternWords.filter(pw => descWords.some(dw => dw === pw)).length;
+    const matchRatio = matchCount / patternWords.length;
+    return matchCount >= 3 && matchRatio >= 0.5;
   });
 }
 
